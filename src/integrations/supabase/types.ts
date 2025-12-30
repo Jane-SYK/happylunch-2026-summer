@@ -14,7 +14,125 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      locations: {
+        Row: {
+          created_at: string
+          delivery_time: string | null
+          id: string
+          name: string
+        }
+        Insert: {
+          created_at?: string
+          delivery_time?: string | null
+          id?: string
+          name: string
+        }
+        Update: {
+          created_at?: string
+          delivery_time?: string | null
+          id?: string
+          name?: string
+        }
+        Relationships: []
+      }
+      menus: {
+        Row: {
+          created_at: string
+          id: string
+          location_id: string
+          main_dish: string
+          menu_date: string
+          price: number
+          side_dish: string | null
+          store_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          location_id: string
+          main_dish: string
+          menu_date: string
+          price: number
+          side_dish?: string | null
+          store_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          location_id?: string
+          main_dish?: string
+          menu_date?: string
+          price?: number
+          side_dish?: string | null
+          store_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "menus_location_id_fkey"
+            columns: ["location_id"]
+            isOneToOne: false
+            referencedRelation: "locations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "menus_store_id_fkey"
+            columns: ["store_id"]
+            isOneToOne: false
+            referencedRelation: "stores"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      reviews: {
+        Row: {
+          author: string | null
+          content: string
+          created_at: string
+          id: string
+          menu_id: string
+        }
+        Insert: {
+          author?: string | null
+          content: string
+          created_at?: string
+          id?: string
+          menu_id: string
+        }
+        Update: {
+          author?: string | null
+          content?: string
+          created_at?: string
+          id?: string
+          menu_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "reviews_menu_id_fkey"
+            columns: ["menu_id"]
+            isOneToOne: false
+            referencedRelation: "menus"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      stores: {
+        Row: {
+          created_at: string
+          id: string
+          name: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          name: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          name?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
