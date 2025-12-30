@@ -1,47 +1,121 @@
-import { useState, useMemo } from "react";
+import { useState, useEffect } from "react";
 import { useParams } from "react-router-dom";
 import LocationHeader from "@/components/LocationHeader";
 import DateNavigator from "@/components/DateNavigator";
 import MenuCard from "@/components/MenuCard";
 import DeliveryInfo from "@/components/DeliveryInfo";
 import ReviewSection from "@/components/ReviewSection";
+import { supabase } from "@/integrations/supabase/client";
 
-const locationData: Record<string, { name: string; deliveryTime: string }> = {
-  "haengbok-1": { name: "행복마을 1단지", deliveryTime: "오전 11시 30분" },
-  "greenhill-2": { name: "그린힐 2단지", deliveryTime: "오전 11시" },
-  "sunlight-3": { name: "햇빛마을 3단지", deliveryTime: "오전 11시 45분" },
-};
+interface Location {
+  id: string;
+  name: string;
+  delivery_time: string | null;
+}
 
-const menuData: Record<string, { restaurant: string; description: string; menuItems: string[]; allergens: string[] }> = {
-  "0": { restaurant: "에그김밥", description: "매콤한 떡볶이와 바삭한 튀김", menuItems: ["모듬떡볶이", "모듬튀김"], allergens: ["밀", "계란"] },
-  "1": { restaurant: "찌개공방", description: "깊은 맛 참치찌개 정식", menuItems: ["참치찌개", "계란후라이+밥"], allergens: ["계란", "대두"] },
-  "2": { restaurant: "한솥도시락", description: "푸짐한 돈까스 도시락", menuItems: ["등심돈까스", "샐러드+밥"], allergens: ["밀", "돼지고기"] },
-  "3": { restaurant: "김밥천국", description: "정갈한 비빔밥 세트", menuItems: ["돌솥비빔밥", "된장국"], allergens: ["대두", "계란"] },
-  "4": { restaurant: "맘스터치", description: "바삭한 치킨버거 세트", menuItems: ["싸이버거", "감자튀김"], allergens: ["밀", "계란", "닭고기"] },
-  "5": { restaurant: "본죽", description: "든든한 전복죽 정식", menuItems: ["전복죽", "계란찜"], allergens: ["계란", "조개류"] },
-  "6": { restaurant: "놀부", description: "담백한 부대찌개 정식", menuItems: ["부대찌개", "공기밥"], allergens: ["밀", "돼지고기", "대두"] },
-};
+interface MenuWithStore {
+  id: string;
+  main_dish: string;
+  side_dish: string | null;
+  price: number;
+  menu_date: string;
+  stores: {
+    name: string;
+  };
+}
 
-const reviewData: Record<string, { id: string; content: string; time: string }[]> = {
-  "0": [{ id: "1", content: "국물이 시원하네요", time: "오후 09:45" }],
-  "1": [],
-  "2": [{ id: "1", content: "돈까스가 바삭해요!", time: "오후 12:30" }],
-  "3": [],
-  "4": [{ id: "1", content: "버거 맛있어요", time: "오후 01:15" }],
-  "5": [],
-  "6": [{ id: "1", content: "양이 푸짐해요", time: "오후 12:00" }],
-};
+interface Review {
+  id: string;
+  content: string;
+  created_at: string;
+}
 
 const LocationDetail = () => {
   const { id } = useParams<{ id: string }>();
   const [currentDate, setCurrentDate] = useState(new Date());
-  const [reviews, setReviews] = useState(reviewData);
+  const [location, setLocation] = useState<Location | null>(null);
+  const [menu, setMenu] = useState<MenuWithStore | null>(null);
+  const [reviews, setReviews] = useState<Review[]>([]);
+  const [loading, setLoading] = useState(true);
 
-  const location = locationData[id || ""] || { name: "알 수 없는 단지", deliveryTime: "미정" };
+  // Fetch location data
+  useEffect(() => {
+    const fetchLocation = async () => {
+      if (!id) return;
+      
+      const { data, error } = await supabase
+        .from("locations")
+        .select("*")
+        .eq("id", id)
+        .maybeSingle();
 
-  const dayIndex = currentDate.getDay().toString();
-  const menu = menuData[dayIndex] || menuData["0"];
-  const currentReviews = reviews[dayIndex] || [];
+      if (error) {
+        console.error("Error fetching location:", error);
+      } else {
+        setLocation(data);
+      }
+    };
+
+    fetchLocation();
+  }, [id]);
+
+  // Fetch menu for current date
+  useEffect(() => {
+    const fetchMenu = async () => {
+      if (!id) return;
+      setLoading(true);
+
+      const dateStr = currentDate.toISOString().split("T")[0];
+
+      const { data, error } = await supabase
+        .from("menus")
+        .select(`
+          id,
+          main_dish,
+          side_dish,
+          price,
+          menu_date,
+          stores (name)
+        `)
+        .eq("location_id", id)
+        .eq("menu_date", dateStr)
+        .maybeSingle();
+
+      if (error) {
+        console.error("Error fetching menu:", error);
+        setMenu(null);
+      } else {
+        setMenu(data as MenuWithStore | null);
+      }
+      setLoading(false);
+    };
+
+    fetchMenu();
+  }, [id, currentDate]);
+
+  // Fetch reviews for current menu
+  useEffect(() => {
+    const fetchReviews = async () => {
+      if (!menu?.id) {
+        setReviews([]);
+        return;
+      }
+
+      const { data, error } = await supabase
+        .from("reviews")
+        .select("*")
+        .eq("menu_id", menu.id)
+        .order("created_at", { ascending: false });
+
+      if (error) {
+        console.error("Error fetching reviews:", error);
+      } else {
+        setReviews(data || []);
+      }
+    };
+
+    fetchReviews();
+  }, [menu?.id]);
 
   const handlePrevDate = () => {
     setCurrentDate((prev) => {
@@ -59,41 +133,74 @@ const LocationDetail = () => {
     });
   };
 
-  const handleReviewSubmit = (content: string) => {
-    const newReview = {
-      id: Date.now().toString(),
-      content,
-      time: new Date().toLocaleTimeString("ko-KR", { hour: "2-digit", minute: "2-digit" }),
-    };
-    setReviews((prev) => ({
-      ...prev,
-      [dayIndex]: [...(prev[dayIndex] || []), newReview],
-    }));
+  const handleReviewSubmit = async (content: string) => {
+    if (!menu?.id) return;
+
+    const { data, error } = await supabase
+      .from("reviews")
+      .insert({
+        menu_id: menu.id,
+        content,
+      })
+      .select()
+      .single();
+
+    if (error) {
+      console.error("Error submitting review:", error);
+    } else {
+      setReviews((prev) => [data, ...prev]);
+    }
   };
+
+  const formattedReviews = reviews.map((r) => ({
+    id: r.id,
+    content: r.content,
+    time: new Date(r.created_at).toLocaleTimeString("ko-KR", {
+      hour: "2-digit",
+      minute: "2-digit",
+    }),
+  }));
 
   return (
     <div className="min-h-screen bg-background">
-      <LocationHeader name={location.name} />
-      
+      <LocationHeader name={location?.name || "로딩 중..."} />
+
       <main className="container max-w-lg mx-auto px-4 pb-8">
-        <DateNavigator 
-          date={currentDate} 
-          onPrev={handlePrevDate} 
-          onNext={handleNextDate} 
+        <DateNavigator
+          date={currentDate}
+          onPrev={handlePrevDate}
+          onNext={handleNextDate}
         />
-        
+
         <div className="space-y-6">
-          <MenuCard {...menu} />
-          
-          <DeliveryInfo deliveryTime={location.deliveryTime} />
-          
-          <ReviewSection 
-            reviews={currentReviews} 
-            onSubmit={handleReviewSubmit}
-          />
+          {loading ? (
+            <div className="h-48 bg-muted rounded-xl animate-pulse" />
+          ) : menu ? (
+            <MenuCard
+              restaurant={menu.stores?.name || "알 수 없음"}
+              mainDish={menu.main_dish}
+              sideDish={menu.side_dish}
+              price={menu.price}
+            />
+          ) : (
+            <div className="bg-card rounded-xl p-8 text-center border border-border">
+              <p className="text-muted-foreground">
+                이 날짜에는 메뉴가 없습니다.
+              </p>
+            </div>
+          )}
+
+          <DeliveryInfo deliveryTime={location?.delivery_time || "미정"} />
+
+          {menu && (
+            <ReviewSection
+              reviews={formattedReviews}
+              onSubmit={handleReviewSubmit}
+            />
+          )}
         </div>
       </main>
-      
+
       <footer className="py-6 text-center text-sm text-muted-foreground">
         LH 행복한 밥상 🍱
       </footer>

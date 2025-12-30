@@ -1,13 +1,13 @@
-import { Utensils, Store, AlertTriangle } from "lucide-react";
+import { Utensils, Store } from "lucide-react";
 
 interface MenuCardProps {
   restaurant: string;
-  description: string;
-  menuItems: string[];
-  allergens: string[];
+  mainDish: string;
+  sideDish: string | null;
+  price: number;
 }
 
-const MenuCard = ({ restaurant, description, menuItems, allergens }: MenuCardProps) => {
+const MenuCard = ({ restaurant, mainDish, sideDish, price }: MenuCardProps) => {
   return (
     <div className="menu-card animate-fade-in">
       <div className="p-5">
@@ -22,32 +22,29 @@ const MenuCard = ({ restaurant, description, menuItems, allergens }: MenuCardPro
           </div>
         </div>
       </div>
-      
+
       <div className="bg-card text-card-foreground rounded-t-2xl p-5">
-        <div className="flex items-center gap-3 mb-4">
-          <div className="w-1 h-6 bg-primary rounded-full" />
-          <p className="text-muted-foreground">{description}</p>
-        </div>
-        
         <ul className="space-y-2 mb-4">
-          {menuItems.map((item, index) => (
-            <li key={index} className="flex items-center gap-2">
-              <span className="w-2 h-2 rounded-full bg-primary" />
-              <span className="font-medium">{item}</span>
+          <li className="flex items-center gap-2">
+            <span className="w-2 h-2 rounded-full bg-primary" />
+            <span className="font-medium text-lg">{mainDish}</span>
+          </li>
+          {sideDish && (
+            <li className="flex items-center gap-2">
+              <span className="w-2 h-2 rounded-full bg-primary/60" />
+              <span className="text-muted-foreground">{sideDish}</span>
             </li>
-          ))}
+          )}
         </ul>
-        
+
         <div className="border-t border-border my-4" />
-        
-        {allergens.length > 0 && (
-          <div className="warning-badge">
-            <AlertTriangle className="w-4 h-4" />
-            <span>
-              <strong>알레르기 주의:</strong> {allergens.join(", ")}
-            </span>
-          </div>
-        )}
+
+        <div className="flex items-center justify-between">
+          <span className="text-muted-foreground">가격</span>
+          <span className="text-xl font-bold text-primary">
+            ₩ {price.toLocaleString()}
+          </span>
+        </div>
       </div>
     </div>
   );
