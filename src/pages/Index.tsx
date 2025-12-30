@@ -2,6 +2,12 @@ import { Link } from "react-router-dom";
 import Header from "@/components/Header";
 import LocationCard from "@/components/LocationCard";
 
+const locations = [
+  { id: "haengbok-1", name: "행복마을 1단지", deliveryTime: "오전 11시 30분" },
+  { id: "greenhill-2", name: "그린힐 2단지", deliveryTime: "오전 11시" },
+  { id: "sunlight-3", name: "햇빛마을 3단지", deliveryTime: "오전 11시 45분" },
+];
+
 const Index = () => {
   return (
     <div className="min-h-screen bg-background">
