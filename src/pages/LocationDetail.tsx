@@ -32,7 +32,8 @@ interface Review {
 
 const LocationDetail = () => {
   const { id } = useParams<{ id: string }>();
-  const [currentDate, setCurrentDate] = useState(new Date());
+  // 메뉴 데이터가 있는 첫 날짜로 설정 (2026-01-19)
+  const [currentDate, setCurrentDate] = useState(new Date("2026-01-19"));
   const [location, setLocation] = useState<Location | null>(null);
   const [menu, setMenu] = useState<MenuWithStore | null>(null);
   const [reviews, setReviews] = useState<Review[]>([]);
