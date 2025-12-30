@@ -15,7 +15,7 @@ const LocationCard = ({ id, name, deliveryTime }: LocationCardProps) => {
       </div>
       <div className="flex-1">
         <h3 className="font-semibold text-foreground">{name}</h3>
-        <p className="text-sm text-muted-foreground">배송시간: {deliveryTime}</p>
+        <p className="text-sm text-muted-foreground">예상 배송시간: {deliveryTime}</p>
       </div>
       <ChevronRight className="w-5 h-5 text-muted-foreground group-hover:text-primary transition-colors" />
     </Link>
