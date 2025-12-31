@@ -31,8 +31,8 @@ const DateNavigator = ({ date, onPrev, onNext, canGoPrev = true, canGoNext = tru
         <ChevronLeft className="w-5 h-5" />
       </button>
       <div className="text-center">
-        <h2 className="text-xl font-bold text-foreground">{formatDate(date)}</h2>
-        <p className="text-sm text-muted-foreground">{getDayName(date)}</p>
+        <h2 className="text-lg font-bold text-foreground">{formatDate(date)}</h2>
+        <p className="text-xs text-muted-foreground">{getDayName(date)}</p>
       </div>
       <button 
         onClick={onNext} 

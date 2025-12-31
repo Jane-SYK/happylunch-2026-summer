@@ -33,9 +33,9 @@ const ReviewSection = ({ reviews, onSubmit }: ReviewSectionProps) => {
   return (
     <div className="animate-fade-in">
       <div className="flex items-center gap-2 mb-4">
-        <MessageCircle className="w-5 h-5 text-primary" />
-        <h3 className="font-semibold text-foreground">한 줄 리뷰</h3>
-        <span className="text-muted-foreground">({reviews.length})</span>
+        <MessageCircle className="w-4 h-4 text-primary" />
+        <h3 className="text-sm font-semibold text-foreground">한 줄 리뷰</h3>
+        <span className="text-xs text-muted-foreground">({reviews.length})</span>
       </div>
 
       <div className="relative mb-4">
@@ -58,14 +58,14 @@ const ReviewSection = ({ reviews, onSubmit }: ReviewSectionProps) => {
       {reviews.length > 0 ? (
         <div className="space-y-3">
           {reviews.map((review) => (
-            <div key={review.id} className="bg-card rounded-xl p-4 border border-border">
-              <p className="text-foreground font-medium mb-1">{review.content}</p>
-              <p className="text-sm text-muted-foreground">{review.time}</p>
+            <div key={review.id} className="bg-card rounded-xl p-3 border border-border">
+              <p className="text-sm text-foreground font-medium mb-1">{review.content}</p>
+              <p className="text-xs text-muted-foreground">{review.time}</p>
             </div>
           ))}
         </div>
       ) : (
-        <p className="text-center text-muted-foreground py-6">
+        <p className="text-center text-sm text-muted-foreground py-6">
           아직 리뷰가 없어요. 첫 리뷰를 남겨보세요! ✨
         </p>
       )}

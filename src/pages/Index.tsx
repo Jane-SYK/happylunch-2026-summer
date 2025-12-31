@@ -40,7 +40,7 @@ const Index = () => {
         <InfoBanner />
         
         <section className="mb-8">
-          <h2 className="text-sm font-semibold text-muted-foreground mb-4">단지 선택</h2>
+          <h2 className="text-xs font-semibold text-muted-foreground mb-4">단지 선택</h2>
           {loading ? (
             <div className="space-y-3">
               {[1, 2, 3].map((i) => (
@@ -63,7 +63,7 @@ const Index = () => {
         </section>
       </main>
 
-      <footer className="py-6 text-center text-sm text-muted-foreground">© 2025 LH 행복한 밥상</footer>
+      <footer className="py-6 text-center text-xs text-muted-foreground">© 2025 LH 행복한 밥상</footer>
     </div>
   );
 };
