@@ -12,15 +12,12 @@ const DeliveryInfo = ({ deliveryTime }: DeliveryInfoProps) => {
           <Package className="w-5 h-5 text-primary" />
         </div>
         <div className="flex-1">
-          <p className="font-medium text-foreground mb-1">
-            도시락은 12일간 관리사무소로 단체배송됩니다.
-          </p>
-          <p className="text-sm text-muted-foreground mb-2">
-            수령 시 가방을 들고 나와주세요. 🛍️
-          </p>
+          <p className="font-medium text-foreground mb-1">도시락은 12일간 관리사무소로 단체배송됩니다.</p>
+          <p className="text-sm text-muted-foreground mb-2">수령 시 도시락 가방을 지참해주세요. 🛍️</p>
           <div className="flex items-center gap-1 text-primary font-semibold">
             <MapPin className="w-4 h-4" />
-            <span>배송시간: {deliveryTime}</span>
+            <span>예상 배송시간: {deliveryTime}</span>
+            <span className="text-gray-70">*현장/기상 상황에 따라 변동될 수 있습니다.</span>
           </div>
         </div>
       </div>
