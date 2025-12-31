@@ -30,10 +30,13 @@ interface Review {
   created_at: string;
 }
 
+// 운영 기간 상수
+const START_DATE = new Date("2026-01-19");
+const END_DATE = new Date("2026-02-03");
+
 const LocationDetail = () => {
   const { id } = useParams<{ id: string }>();
-  // 메뉴 데이터가 있는 첫 날짜로 설정 (2026-01-19)
-  const [currentDate, setCurrentDate] = useState(new Date("2026-01-19"));
+  const [currentDate, setCurrentDate] = useState(START_DATE);
   const [location, setLocation] = useState<Location | null>(null);
   const [menu, setMenu] = useState<MenuWithStore | null>(null);
   const [reviews, setReviews] = useState<Review[]>([]);
@@ -118,7 +121,11 @@ const LocationDetail = () => {
     fetchReviews();
   }, [menu?.id]);
 
+  const canGoPrev = currentDate > START_DATE;
+  const canGoNext = currentDate < END_DATE;
+
   const handlePrevDate = () => {
+    if (!canGoPrev) return;
     setCurrentDate((prev) => {
       const newDate = new Date(prev);
       newDate.setDate(newDate.getDate() - 1);
@@ -127,6 +134,7 @@ const LocationDetail = () => {
   };
 
   const handleNextDate = () => {
+    if (!canGoNext) return;
     setCurrentDate((prev) => {
       const newDate = new Date(prev);
       newDate.setDate(newDate.getDate() + 1);
@@ -171,6 +179,8 @@ const LocationDetail = () => {
           date={currentDate}
           onPrev={handlePrevDate}
           onNext={handleNextDate}
+          canGoPrev={canGoPrev}
+          canGoNext={canGoNext}
         />
 
         <div className="space-y-6">
