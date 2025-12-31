@@ -1,11 +1,12 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
 import { 
   Lock, LogOut, Trash2, Edit, X, Check, 
-  MapPin, Store, Utensils, MessageCircle, Menu as MenuIcon
+  MapPin, Store, Utensils, MessageCircle, Menu as MenuIcon, Filter
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -41,7 +42,10 @@ interface Review {
   menus?: {
     menu_date: string;
     main_dish: string;
+    location_id?: string;
+    store_id?: string;
     locations?: { name: string };
+    stores?: { name: string };
   };
 }
 
@@ -69,6 +73,12 @@ const Admin = () => {
 
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editData, setEditData] = useState<Record<string, string>>({});
+
+  // Filters
+  const [menuLocationFilter, setMenuLocationFilter] = useState<string>("all");
+  const [menuStoreFilter, setMenuStoreFilter] = useState<string>("all");
+  const [reviewLocationFilter, setReviewLocationFilter] = useState<string>("all");
+  const [reviewStoreFilter, setReviewStoreFilter] = useState<string>("all");
 
   const handleLogin = async () => {
     setLoading(true);
@@ -104,7 +114,7 @@ const Admin = () => {
       supabase.from("locations").select("*").order("name"),
       supabase.from("stores").select("*").order("name"),
       supabase.from("menus").select("*, locations(name), stores(name)").order("menu_date", { ascending: false }),
-      supabase.from("reviews").select("*, menus(menu_date, main_dish, locations(name))").order("created_at", { ascending: false }),
+      supabase.from("reviews").select("*, menus(menu_date, main_dish, location_id, store_id, locations(name), stores(name))").order("created_at", { ascending: false }),
     ]);
 
     if (locationsRes.data) setLocations(locationsRes.data);
@@ -135,6 +145,23 @@ const Admin = () => {
     setEditingId(null);
     setEditData({});
   };
+
+  // Filtered data
+  const filteredMenus = useMemo(() => {
+    return menus.filter((menu) => {
+      const matchLocation = menuLocationFilter === "all" || menu.location_id === menuLocationFilter;
+      const matchStore = menuStoreFilter === "all" || menu.store_id === menuStoreFilter;
+      return matchLocation && matchStore;
+    });
+  }, [menus, menuLocationFilter, menuStoreFilter]);
+
+  const filteredReviews = useMemo(() => {
+    return reviews.filter((review) => {
+      const matchLocation = reviewLocationFilter === "all" || review.menus?.location_id === reviewLocationFilter;
+      const matchStore = reviewStoreFilter === "all" || review.menus?.store_id === reviewStoreFilter;
+      return matchLocation && matchStore;
+    });
+  }, [reviews, reviewLocationFilter, reviewStoreFilter]);
 
   if (!isAuthenticated) {
     return (
@@ -221,17 +248,54 @@ const Admin = () => {
               {navItems.find(n => n.id === activeTab)?.label}
             </h2>
             <p className="text-sm text-muted-foreground mt-1">
-              {activeTab === "menus" && `총 ${menus.length}개의 메뉴`}
+              {activeTab === "menus" && `총 ${filteredMenus.length}개의 메뉴`}
               {activeTab === "locations" && `총 ${locations.length}개의 단지`}
               {activeTab === "stores" && `총 ${stores.length}개의 업체`}
-              {activeTab === "reviews" && `총 ${reviews.length}개의 리뷰`}
+              {activeTab === "reviews" && `총 ${filteredReviews.length}개의 리뷰`}
             </p>
           </div>
 
           {/* Menus Tab */}
           {activeTab === "menus" && (
-            <div className="grid gap-4">
-              {menus.map((menu) => (
+            <div className="space-y-4">
+              {/* Filters */}
+              <div className="flex items-center gap-3 p-4 bg-muted/50 rounded-lg">
+                <Filter className="w-4 h-4 text-muted-foreground" />
+                <Select value={menuLocationFilter} onValueChange={setMenuLocationFilter}>
+                  <SelectTrigger className="w-[180px]">
+                    <SelectValue placeholder="단지 선택" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">모든 단지</SelectItem>
+                    {locations.map((loc) => (
+                      <SelectItem key={loc.id} value={loc.id}>{loc.name}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                <Select value={menuStoreFilter} onValueChange={setMenuStoreFilter}>
+                  <SelectTrigger className="w-[180px]">
+                    <SelectValue placeholder="업체 선택" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">모든 업체</SelectItem>
+                    {stores.map((store) => (
+                      <SelectItem key={store.id} value={store.id}>{store.name}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                {(menuLocationFilter !== "all" || menuStoreFilter !== "all") && (
+                  <Button 
+                    variant="ghost" 
+                    size="sm"
+                    onClick={() => { setMenuLocationFilter("all"); setMenuStoreFilter("all"); }}
+                  >
+                    필터 초기화
+                  </Button>
+                )}
+              </div>
+              {/* Menu List */}
+              <div className="grid gap-4">
+              {filteredMenus.map((menu) => (
                 <div key={menu.id} className="bg-card border border-border rounded-lg p-4">
                   {editingId === menu.id ? (
                     <div className="space-y-3">
@@ -334,6 +398,7 @@ const Admin = () => {
                   )}
                 </div>
               ))}
+              </div>
             </div>
           )}
 
@@ -478,48 +543,90 @@ const Admin = () => {
 
           {/* Reviews Tab */}
           {activeTab === "reviews" && (
-            <div className="grid gap-4">
-              {reviews.map((review) => (
-                <div key={review.id} className="bg-card border border-border rounded-lg p-4">
-                  <div className="flex items-start justify-between">
-                    <div className="space-y-1 flex-1">
-                      <div className="flex items-center gap-2 flex-wrap">
-                        <span className="text-xs text-muted-foreground bg-muted px-2 py-0.5 rounded">
-                          {review.menus?.menu_date}
-                        </span>
-                        <span className="text-xs text-muted-foreground bg-muted px-2 py-0.5 rounded">
-                          {review.menus?.locations?.name}
-                        </span>
-                        <span className="text-xs text-muted-foreground">
-                          {new Date(review.created_at).toLocaleString("ko-KR")}
-                        </span>
+            <div className="space-y-4">
+              {/* Filters */}
+              <div className="flex items-center gap-3 p-4 bg-muted/50 rounded-lg">
+                <Filter className="w-4 h-4 text-muted-foreground" />
+                <Select value={reviewLocationFilter} onValueChange={setReviewLocationFilter}>
+                  <SelectTrigger className="w-[180px]">
+                    <SelectValue placeholder="단지 선택" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">모든 단지</SelectItem>
+                    {locations.map((loc) => (
+                      <SelectItem key={loc.id} value={loc.id}>{loc.name}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                <Select value={reviewStoreFilter} onValueChange={setReviewStoreFilter}>
+                  <SelectTrigger className="w-[180px]">
+                    <SelectValue placeholder="업체 선택" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">모든 업체</SelectItem>
+                    {stores.map((store) => (
+                      <SelectItem key={store.id} value={store.id}>{store.name}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                {(reviewLocationFilter !== "all" || reviewStoreFilter !== "all") && (
+                  <Button 
+                    variant="ghost" 
+                    size="sm"
+                    onClick={() => { setReviewLocationFilter("all"); setReviewStoreFilter("all"); }}
+                  >
+                    필터 초기화
+                  </Button>
+                )}
+              </div>
+
+              {/* Review List */}
+              <div className="grid gap-4">
+                {filteredReviews.map((review) => (
+                  <div key={review.id} className="bg-card border border-border rounded-lg p-4">
+                    <div className="flex items-start justify-between">
+                      <div className="space-y-1 flex-1">
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <span className="text-xs text-muted-foreground bg-muted px-2 py-0.5 rounded">
+                            {review.menus?.menu_date}
+                          </span>
+                          <span className="text-xs text-muted-foreground bg-muted px-2 py-0.5 rounded">
+                            {review.menus?.locations?.name}
+                          </span>
+                          <span className="text-xs text-muted-foreground bg-muted px-2 py-0.5 rounded">
+                            {review.menus?.stores?.name}
+                          </span>
+                          <span className="text-xs text-muted-foreground">
+                            {new Date(review.created_at).toLocaleString("ko-KR")}
+                          </span>
+                        </div>
+                        <p className="text-sm text-muted-foreground">{review.menus?.main_dish}</p>
+                        <p className="font-medium text-foreground mt-2">{review.content}</p>
+                        {review.author && (
+                          <p className="text-xs text-muted-foreground">작성자: {review.author}</p>
+                        )}
                       </div>
-                      <p className="text-sm text-muted-foreground">{review.menus?.main_dish}</p>
-                      <p className="font-medium text-foreground mt-2">{review.content}</p>
-                      {review.author && (
-                        <p className="text-xs text-muted-foreground">작성자: {review.author}</p>
-                      )}
+                      <Button
+                        size="icon"
+                        variant="ghost"
+                        className="text-destructive hover:text-destructive flex-shrink-0"
+                        onClick={async () => {
+                          await supabase.from("reviews").delete().eq("id", review.id);
+                          fetchData();
+                          toast({ title: "삭제 완료" });
+                        }}
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </Button>
                     </div>
-                    <Button
-                      size="icon"
-                      variant="ghost"
-                      className="text-destructive hover:text-destructive flex-shrink-0"
-                      onClick={async () => {
-                        await supabase.from("reviews").delete().eq("id", review.id);
-                        fetchData();
-                        toast({ title: "삭제 완료" });
-                      }}
-                    >
-                      <Trash2 className="w-4 h-4" />
-                    </Button>
                   </div>
-                </div>
-              ))}
-              {reviews.length === 0 && (
-                <div className="text-center py-12 text-muted-foreground">
-                  리뷰가 없습니다.
-                </div>
-              )}
+                ))}
+                {filteredReviews.length === 0 && (
+                  <div className="text-center py-12 text-muted-foreground">
+                    리뷰가 없습니다.
+                  </div>
+                )}
+              </div>
             </div>
           )}
         </div>
