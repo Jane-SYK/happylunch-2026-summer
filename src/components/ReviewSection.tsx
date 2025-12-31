@@ -14,6 +14,7 @@ interface ReviewSectionProps {
 
 const ReviewSection = ({ reviews, onSubmit }: ReviewSectionProps) => {
   const [inputValue, setInputValue] = useState("");
+  const [isComposing, setIsComposing] = useState(false);
 
   const handleSubmit = () => {
     if (inputValue.trim() && onSubmit) {
@@ -23,7 +24,7 @@ const ReviewSection = ({ reviews, onSubmit }: ReviewSectionProps) => {
   };
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
-    if (e.key === "Enter" && !e.shiftKey) {
+    if (e.key === "Enter" && !e.shiftKey && !isComposing) {
       e.preventDefault();
       handleSubmit();
     }
@@ -43,6 +44,8 @@ const ReviewSection = ({ reviews, onSubmit }: ReviewSectionProps) => {
           value={inputValue}
           onChange={(e) => setInputValue(e.target.value.slice(0, 50))}
           onKeyDown={handleKeyDown}
+          onCompositionStart={() => setIsComposing(true)}
+          onCompositionEnd={() => setIsComposing(false)}
           placeholder="오늘 도시락 어떠셨나요? (50자 이내)"
           className="review-input"
           maxLength={50}
