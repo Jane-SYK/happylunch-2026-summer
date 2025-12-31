@@ -47,8 +47,8 @@ const MenuCard = ({ restaurant, mainDish, sideDish, allergyInfo, comment }: Menu
           <>
             <div className="border-t border-border my-4" />
             <div className="flex items-center gap-2 bg-amber-50 dark:bg-amber-950/30 text-amber-800 dark:text-amber-200 rounded-lg p-3">
-              <AlertTriangle className="w-4 h-4 flex-shrink-0" />
-              <span className="text-sm">알레르기 주의: {allergyInfo}</span>
+              <AlertTriangle className="w-2 h-2 flex-shrink-0" />
+              <span className="text-xs">알레르기 주의: {allergyInfo}</span>
             </div>
           </>
         )}
