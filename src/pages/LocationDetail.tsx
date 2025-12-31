@@ -19,6 +19,8 @@ interface MenuWithStore {
   side_dish: string | null;
   price: number;
   menu_date: string;
+  allergy_info: string | null;
+  comment: string | null;
   stores: {
     name: string;
   };
@@ -81,6 +83,8 @@ const LocationDetail = () => {
           side_dish,
           price,
           menu_date,
+          allergy_info,
+          comment,
           stores (name)
         `)
         .eq("location_id", id)
@@ -203,7 +207,8 @@ const LocationDetail = () => {
                 restaurant={menu.stores?.name || "알 수 없음"}
                 mainDish={menu.main_dish}
                 sideDish={menu.side_dish}
-                price={menu.price}
+                allergyInfo={menu.allergy_info}
+                comment={menu.comment}
               />
               <DeliveryInfo deliveryTime={location?.delivery_time || "미정"} />
               <ReviewSection

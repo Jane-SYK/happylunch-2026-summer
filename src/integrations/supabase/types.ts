@@ -37,6 +37,8 @@ export type Database = {
       }
       menus: {
         Row: {
+          allergy_info: string | null
+          comment: string | null
           created_at: string
           id: string
           location_id: string
@@ -47,6 +49,8 @@ export type Database = {
           store_id: string
         }
         Insert: {
+          allergy_info?: string | null
+          comment?: string | null
           created_at?: string
           id?: string
           location_id: string
@@ -57,6 +61,8 @@ export type Database = {
           store_id: string
         }
         Update: {
+          allergy_info?: string | null
+          comment?: string | null
           created_at?: string
           id?: string
           location_id?: string

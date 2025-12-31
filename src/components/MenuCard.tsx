@@ -1,13 +1,14 @@
-import { Utensils, Store } from "lucide-react";
+import { Utensils, Store, AlertTriangle } from "lucide-react";
 
 interface MenuCardProps {
   restaurant: string;
   mainDish: string;
   sideDish: string | null;
-  price: number;
+  allergyInfo: string | null;
+  comment: string | null;
 }
 
-const MenuCard = ({ restaurant, mainDish, sideDish, price }: MenuCardProps) => {
+const MenuCard = ({ restaurant, mainDish, sideDish, allergyInfo, comment }: MenuCardProps) => {
   return (
     <div className="menu-card animate-fade-in">
       <div className="p-5">
@@ -21,6 +22,11 @@ const MenuCard = ({ restaurant, mainDish, sideDish, price }: MenuCardProps) => {
             <span>{restaurant}</span>
           </div>
         </div>
+        {comment && (
+          <div className="border-l-4 border-primary/50 pl-3 py-1">
+            <p className="text-sm text-center text-foreground/80">{comment}</p>
+          </div>
+        )}
       </div>
 
       <div className="bg-card text-card-foreground rounded-t-2xl p-5">
@@ -37,14 +43,15 @@ const MenuCard = ({ restaurant, mainDish, sideDish, price }: MenuCardProps) => {
           )}
         </ul>
 
-        <div className="border-t border-border my-4" />
-
-        <div className="flex items-center justify-between">
-          <span className="text-sm text-muted-foreground">가격</span>
-          <span className="text-lg font-bold text-primary">
-            ₩ {price.toLocaleString()}
-          </span>
-        </div>
+        {allergyInfo && (
+          <>
+            <div className="border-t border-border my-4" />
+            <div className="flex items-center gap-2 bg-amber-50 dark:bg-amber-950/30 text-amber-800 dark:text-amber-200 rounded-lg p-3">
+              <AlertTriangle className="w-4 h-4 flex-shrink-0" />
+              <span className="text-sm">알레르기 주의: {allergyInfo}</span>
+            </div>
+          </>
+        )}
       </div>
     </div>
   );
