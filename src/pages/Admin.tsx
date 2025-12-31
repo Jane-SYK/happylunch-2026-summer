@@ -8,7 +8,7 @@ import { useToast } from "@/hooks/use-toast";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { 
   Lock, LogOut, Trash2, Edit, X, Check, 
-  MapPin, Store, Utensils, MessageCircle, Menu as MenuIcon, Filter
+  MapPin, Store, Utensils, MessageCircle, Menu as MenuIcon, Filter, Plus
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -77,6 +77,10 @@ const Admin = () => {
 
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editData, setEditData] = useState<Record<string, string>>({});
+
+  // Create mode
+  const [isCreating, setIsCreating] = useState(false);
+  const [newData, setNewData] = useState<Record<string, string>>({});
 
   // Filters
   const [menuLocationFilter, setMenuLocationFilter] = useState<string>("all");
@@ -148,6 +152,74 @@ const Admin = () => {
   const cancelEdit = () => {
     setEditingId(null);
     setEditData({});
+  };
+
+  const startCreate = () => {
+    setIsCreating(true);
+    setNewData({});
+    setEditingId(null);
+  };
+
+  const cancelCreate = () => {
+    setIsCreating(false);
+    setNewData({});
+  };
+
+  const handleCreateMenu = async () => {
+    if (!newData.menu_date || !newData.main_dish || !newData.price || !newData.location_id || !newData.store_id) {
+      toast({ title: "오류", description: "필수 항목을 모두 입력해주세요.", variant: "destructive" });
+      return;
+    }
+    const { error } = await supabase.from("menus").insert({
+      menu_date: newData.menu_date,
+      main_dish: newData.main_dish,
+      side_dish: newData.side_dish || null,
+      price: parseInt(newData.price),
+      location_id: newData.location_id,
+      store_id: newData.store_id,
+    });
+    if (error) {
+      toast({ title: "오류", description: error.message, variant: "destructive" });
+    } else {
+      cancelCreate();
+      fetchData();
+      toast({ title: "메뉴 추가 완료" });
+    }
+  };
+
+  const handleCreateLocation = async () => {
+    if (!newData.name) {
+      toast({ title: "오류", description: "단지명을 입력해주세요.", variant: "destructive" });
+      return;
+    }
+    const { error } = await supabase.from("locations").insert({
+      name: newData.name,
+      delivery_time: newData.delivery_time || null,
+    });
+    if (error) {
+      toast({ title: "오류", description: error.message, variant: "destructive" });
+    } else {
+      cancelCreate();
+      fetchData();
+      toast({ title: "단지 추가 완료" });
+    }
+  };
+
+  const handleCreateStore = async () => {
+    if (!newData.name) {
+      toast({ title: "오류", description: "업체명을 입력해주세요.", variant: "destructive" });
+      return;
+    }
+    const { error } = await supabase.from("stores").insert({
+      name: newData.name,
+    });
+    if (error) {
+      toast({ title: "오류", description: error.message, variant: "destructive" });
+    } else {
+      cancelCreate();
+      fetchData();
+      toast({ title: "업체 추가 완료" });
+    }
   };
 
   // Filtered data
@@ -376,7 +448,74 @@ const Admin = () => {
                     필터 초기화
                   </Button>
                 )}
+                <Button 
+                  size="sm"
+                  onClick={startCreate}
+                  className={cn(isMobile && "w-full")}
+                >
+                  <Plus className="w-4 h-4 mr-1" /> 메뉴 추가
+                </Button>
               </div>
+
+              {/* Create Form */}
+              {isCreating && (
+                <div className="bg-card border-2 border-primary/50 rounded-lg p-4 space-y-3">
+                  <p className="text-sm font-semibold text-primary">새 메뉴 추가</p>
+                  <div className={cn("grid gap-3", isMobile ? "grid-cols-1" : "grid-cols-2")}>
+                    <Select value={newData.location_id || ""} onValueChange={(v) => setNewData({ ...newData, location_id: v })}>
+                      <SelectTrigger>
+                        <SelectValue placeholder="단지 선택 *" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {locations.map((loc) => (
+                          <SelectItem key={loc.id} value={loc.id}>{loc.name}</SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    <Select value={newData.store_id || ""} onValueChange={(v) => setNewData({ ...newData, store_id: v })}>
+                      <SelectTrigger>
+                        <SelectValue placeholder="업체 선택 *" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {stores.map((store) => (
+                          <SelectItem key={store.id} value={store.id}>{store.name}</SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div className={cn("grid gap-3", isMobile ? "grid-cols-1" : "grid-cols-2")}>
+                    <Input
+                      placeholder="날짜 (YYYY-MM-DD) *"
+                      value={newData.menu_date || ""}
+                      onChange={(e) => setNewData({ ...newData, menu_date: e.target.value })}
+                    />
+                    <Input
+                      placeholder="가격 *"
+                      type="number"
+                      value={newData.price || ""}
+                      onChange={(e) => setNewData({ ...newData, price: e.target.value })}
+                    />
+                  </div>
+                  <Input
+                    placeholder="메인 메뉴 *"
+                    value={newData.main_dish || ""}
+                    onChange={(e) => setNewData({ ...newData, main_dish: e.target.value })}
+                  />
+                  <Input
+                    placeholder="사이드 메뉴 (선택)"
+                    value={newData.side_dish || ""}
+                    onChange={(e) => setNewData({ ...newData, side_dish: e.target.value })}
+                  />
+                  <div className="flex gap-2">
+                    <Button size="sm" onClick={handleCreateMenu}>
+                      <Check className="w-4 h-4 mr-1" /> 저장
+                    </Button>
+                    <Button size="sm" variant="ghost" onClick={cancelCreate}>
+                      <X className="w-4 h-4 mr-1" /> 취소
+                    </Button>
+                  </div>
+                </div>
+              )}
               {/* Menu List */}
               <div className="grid gap-4">
               {filteredMenus.map((menu) => (
@@ -488,140 +627,203 @@ const Admin = () => {
 
           {/* Locations Tab */}
           {activeTab === "locations" && (
-            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-              {locations.map((location) => (
-                <div key={location.id} className="bg-card border border-border rounded-lg p-4">
-                  {editingId === location.id ? (
-                    <div className="space-y-3">
-                      <Input
-                        placeholder="단지명"
-                        value={editData.name || ""}
-                        onChange={(e) => setEditData({ ...editData, name: e.target.value })}
-                      />
-                      <Input
-                        placeholder="배송 시간"
-                        value={editData.delivery_time || ""}
-                        onChange={(e) => setEditData({ ...editData, delivery_time: e.target.value })}
-                      />
-                      <div className="flex gap-2">
-                        <Button
-                          size="sm"
-                          onClick={async () => {
-                            await supabase
-                              .from("locations")
-                              .update({
-                                name: editData.name,
-                                delivery_time: editData.delivery_time || null,
-                              })
-                              .eq("id", location.id);
-                            cancelEdit();
-                            fetchData();
-                            toast({ title: "수정 완료" });
-                          }}
-                        >
-                          <Check className="w-4 h-4 mr-1" /> 저장
-                        </Button>
-                        <Button size="sm" variant="ghost" onClick={cancelEdit}>
-                          <X className="w-4 h-4 mr-1" /> 취소
-                        </Button>
-                      </div>
-                    </div>
-                  ) : (
-                    <div className="flex items-start justify-between">
-                      <div>
-                        <p className="font-semibold text-foreground">{location.name}</p>
-                        <p className="text-sm text-muted-foreground">{location.delivery_time || "배송 시간 미정"}</p>
-                      </div>
-                      <div className="flex gap-1">
-                        <Button
-                          size="icon"
-                          variant="ghost"
-                          onClick={() =>
-                            startEdit(location.id, {
-                              name: location.name,
-                              delivery_time: location.delivery_time || "",
-                            })
-                          }
-                        >
-                          <Edit className="w-4 h-4" />
-                        </Button>
-                        <Button
-                          size="icon"
-                          variant="ghost"
-                          className="text-destructive hover:text-destructive"
-                          onClick={async () => {
-                            await supabase.from("locations").delete().eq("id", location.id);
-                            fetchData();
-                            toast({ title: "삭제 완료" });
-                          }}
-                        >
-                          <Trash2 className="w-4 h-4" />
-                        </Button>
-                      </div>
-                    </div>
-                  )}
+            <div className="space-y-4">
+              {/* Add Button */}
+              <div className="flex justify-end">
+                <Button size="sm" onClick={startCreate}>
+                  <Plus className="w-4 h-4 mr-1" /> 단지 추가
+                </Button>
+              </div>
+
+              {/* Create Form */}
+              {isCreating && (
+                <div className="bg-card border-2 border-primary/50 rounded-lg p-4 space-y-3">
+                  <p className="text-sm font-semibold text-primary">새 단지 추가</p>
+                  <Input
+                    placeholder="단지명 *"
+                    value={newData.name || ""}
+                    onChange={(e) => setNewData({ ...newData, name: e.target.value })}
+                  />
+                  <Input
+                    placeholder="배송 시간 (선택)"
+                    value={newData.delivery_time || ""}
+                    onChange={(e) => setNewData({ ...newData, delivery_time: e.target.value })}
+                  />
+                  <div className="flex gap-2">
+                    <Button size="sm" onClick={handleCreateLocation}>
+                      <Check className="w-4 h-4 mr-1" /> 저장
+                    </Button>
+                    <Button size="sm" variant="ghost" onClick={cancelCreate}>
+                      <X className="w-4 h-4 mr-1" /> 취소
+                    </Button>
+                  </div>
                 </div>
-              ))}
+              )}
+
+              <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+                {locations.map((location) => (
+                  <div key={location.id} className="bg-card border border-border rounded-lg p-4">
+                    {editingId === location.id ? (
+                      <div className="space-y-3">
+                        <Input
+                          placeholder="단지명"
+                          value={editData.name || ""}
+                          onChange={(e) => setEditData({ ...editData, name: e.target.value })}
+                        />
+                        <Input
+                          placeholder="배송 시간"
+                          value={editData.delivery_time || ""}
+                          onChange={(e) => setEditData({ ...editData, delivery_time: e.target.value })}
+                        />
+                        <div className="flex gap-2">
+                          <Button
+                            size="sm"
+                            onClick={async () => {
+                              await supabase
+                                .from("locations")
+                                .update({
+                                  name: editData.name,
+                                  delivery_time: editData.delivery_time || null,
+                                })
+                                .eq("id", location.id);
+                              cancelEdit();
+                              fetchData();
+                              toast({ title: "수정 완료" });
+                            }}
+                          >
+                            <Check className="w-4 h-4 mr-1" /> 저장
+                          </Button>
+                          <Button size="sm" variant="ghost" onClick={cancelEdit}>
+                            <X className="w-4 h-4 mr-1" /> 취소
+                          </Button>
+                        </div>
+                      </div>
+                    ) : (
+                      <div className="flex items-start justify-between">
+                        <div>
+                          <p className="font-semibold text-foreground">{location.name}</p>
+                          <p className="text-sm text-muted-foreground">{location.delivery_time || "배송 시간 미정"}</p>
+                        </div>
+                        <div className="flex gap-1">
+                          <Button
+                            size="icon"
+                            variant="ghost"
+                            onClick={() =>
+                              startEdit(location.id, {
+                                name: location.name,
+                                delivery_time: location.delivery_time || "",
+                              })
+                            }
+                          >
+                            <Edit className="w-4 h-4" />
+                          </Button>
+                          <Button
+                            size="icon"
+                            variant="ghost"
+                            className="text-destructive hover:text-destructive"
+                            onClick={async () => {
+                              await supabase.from("locations").delete().eq("id", location.id);
+                              fetchData();
+                              toast({ title: "삭제 완료" });
+                            }}
+                          >
+                            <Trash2 className="w-4 h-4" />
+                          </Button>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                ))}
+              </div>
             </div>
           )}
 
           {/* Stores Tab */}
           {activeTab === "stores" && (
-            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-              {stores.map((store) => (
-                <div key={store.id} className="bg-card border border-border rounded-lg p-4">
-                  {editingId === store.id ? (
-                    <div className="space-y-3">
-                      <Input
-                        placeholder="업체명"
-                        value={editData.name || ""}
-                        onChange={(e) => setEditData({ ...editData, name: e.target.value })}
-                      />
-                      <div className="flex gap-2">
-                        <Button
-                          size="sm"
-                          onClick={async () => {
-                            await supabase.from("stores").update({ name: editData.name }).eq("id", store.id);
-                            cancelEdit();
-                            fetchData();
-                            toast({ title: "수정 완료" });
-                          }}
-                        >
-                          <Check className="w-4 h-4 mr-1" /> 저장
-                        </Button>
-                        <Button size="sm" variant="ghost" onClick={cancelEdit}>
-                          <X className="w-4 h-4 mr-1" /> 취소
-                        </Button>
-                      </div>
-                    </div>
-                  ) : (
-                    <div className="flex items-center justify-between">
-                      <p className="font-semibold text-foreground">{store.name}</p>
-                      <div className="flex gap-1">
-                        <Button
-                          size="icon"
-                          variant="ghost"
-                          onClick={() => startEdit(store.id, { name: store.name })}
-                        >
-                          <Edit className="w-4 h-4" />
-                        </Button>
-                        <Button
-                          size="icon"
-                          variant="ghost"
-                          className="text-destructive hover:text-destructive"
-                          onClick={async () => {
-                            await supabase.from("stores").delete().eq("id", store.id);
-                            fetchData();
-                            toast({ title: "삭제 완료" });
-                          }}
-                        >
-                          <Trash2 className="w-4 h-4" />
-                        </Button>
-                      </div>
-                    </div>
-                  )}
+            <div className="space-y-4">
+              {/* Add Button */}
+              <div className="flex justify-end">
+                <Button size="sm" onClick={startCreate}>
+                  <Plus className="w-4 h-4 mr-1" /> 업체 추가
+                </Button>
+              </div>
+
+              {/* Create Form */}
+              {isCreating && (
+                <div className="bg-card border-2 border-primary/50 rounded-lg p-4 space-y-3">
+                  <p className="text-sm font-semibold text-primary">새 업체 추가</p>
+                  <Input
+                    placeholder="업체명 *"
+                    value={newData.name || ""}
+                    onChange={(e) => setNewData({ ...newData, name: e.target.value })}
+                  />
+                  <div className="flex gap-2">
+                    <Button size="sm" onClick={handleCreateStore}>
+                      <Check className="w-4 h-4 mr-1" /> 저장
+                    </Button>
+                    <Button size="sm" variant="ghost" onClick={cancelCreate}>
+                      <X className="w-4 h-4 mr-1" /> 취소
+                    </Button>
+                  </div>
                 </div>
-              ))}
+              )}
+
+              <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+                {stores.map((store) => (
+                  <div key={store.id} className="bg-card border border-border rounded-lg p-4">
+                    {editingId === store.id ? (
+                      <div className="space-y-3">
+                        <Input
+                          placeholder="업체명"
+                          value={editData.name || ""}
+                          onChange={(e) => setEditData({ ...editData, name: e.target.value })}
+                        />
+                        <div className="flex gap-2">
+                          <Button
+                            size="sm"
+                            onClick={async () => {
+                              await supabase.from("stores").update({ name: editData.name }).eq("id", store.id);
+                              cancelEdit();
+                              fetchData();
+                              toast({ title: "수정 완료" });
+                            }}
+                          >
+                            <Check className="w-4 h-4 mr-1" /> 저장
+                          </Button>
+                          <Button size="sm" variant="ghost" onClick={cancelEdit}>
+                            <X className="w-4 h-4 mr-1" /> 취소
+                          </Button>
+                        </div>
+                      </div>
+                    ) : (
+                      <div className="flex items-center justify-between">
+                        <p className="font-semibold text-foreground">{store.name}</p>
+                        <div className="flex gap-1">
+                          <Button
+                            size="icon"
+                            variant="ghost"
+                            onClick={() => startEdit(store.id, { name: store.name })}
+                          >
+                            <Edit className="w-4 h-4" />
+                          </Button>
+                          <Button
+                            size="icon"
+                            variant="ghost"
+                            className="text-destructive hover:text-destructive"
+                            onClick={async () => {
+                              await supabase.from("stores").delete().eq("id", store.id);
+                              fetchData();
+                              toast({ title: "삭제 완료" });
+                            }}
+                          >
+                            <Trash2 className="w-4 h-4" />
+                          </Button>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                ))}
+              </div>
             </div>
           )}
 
