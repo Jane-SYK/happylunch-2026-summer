@@ -24,7 +24,7 @@ const MenuCard = ({ restaurant, mainDish, sideDish, allergyInfo, comment }: Menu
         </div>
         {comment && (
           <div className="border-l-4 border-primary/50 pl-3 py-1">
-            <p className="text-sm text-center text-foreground/80">{comment}</p>
+            <p className="text-medium text-center text-white font-semibold">{comment}</p>
           </div>
         )}
       </div>
@@ -47,7 +47,7 @@ const MenuCard = ({ restaurant, mainDish, sideDish, allergyInfo, comment }: Menu
           <>
             <div className="border-t border-border my-4" />
             <div className="flex items-center gap-2 bg-amber-50 dark:bg-amber-950/30 text-amber-800 dark:text-amber-200 rounded-lg p-3">
-              <AlertTriangle className="w-2 h-2 flex-shrink-0" />
+              <AlertTriangle className="w-4 h-4 flex-shrink-0" />
               <span className="text-xs">알레르기 주의: {allergyInfo}</span>
             </div>
           </>
