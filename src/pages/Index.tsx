@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import Header from "@/components/Header";
 import LocationCard from "@/components/LocationCard";
+import InfoBanner from "@/components/InfoBanner";
 import { supabase } from "@/integrations/supabase/client";
 
 interface Location {
@@ -36,6 +37,8 @@ const Index = () => {
       <Header title="LH 행복한 밥상" subtitle="우리 단지 도시락 메뉴를 확인하세요" />
 
       <main className="container max-w-lg mx-auto px-4 py-6">
+        <InfoBanner />
+        
         <section className="mb-8">
           <h2 className="text-sm font-semibold text-muted-foreground mb-4">단지 선택</h2>
           {loading ? (
