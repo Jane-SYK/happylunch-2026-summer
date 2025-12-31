@@ -18,7 +18,7 @@ const DeliveryInfo = ({ deliveryTime }: DeliveryInfoProps) => {
             <MapPin className="w-4 h-4" />
             <span>예상 배송시간: {deliveryTime}</span>
           </div>
-          <p className="text-sm text-muted-foreground mb-2">*현장/기상 상황에 따라 변동될 수 있습니다.</p>
+          <p className="text-xs text-muted-foreground mb-2">*현장/기상 상황에 따라 변동될 수 있습니다.</p>
         </div>
       </div>
     </div>
