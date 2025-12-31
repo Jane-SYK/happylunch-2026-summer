@@ -179,7 +179,7 @@ const LocationDetail = () => {
 
   return (
     <div className="min-h-screen bg-background">
-      <LocationHeader name={location?.name || "로딩 중..."} />
+      <LocationHeader name={(!reviewsLoading && !menuLoading) ? location?.name || "로딩 중..."} />
 
       <main className="container max-w-lg mx-auto px-4 pb-8">
         <DateNavigator
