@@ -31,6 +31,8 @@ interface MenuData {
   price: number;
   location_id: string;
   store_id: string;
+  allergy_info: string | null;
+  comment: string | null;
   locations?: { name: string };
   stores?: { name: string };
 }
@@ -177,6 +179,8 @@ const Admin = () => {
       price: parseInt(newData.price),
       location_id: newData.location_id,
       store_id: newData.store_id,
+      allergy_info: newData.allergy_info || null,
+      comment: newData.comment || null,
     });
     if (error) {
       toast({ title: "오류", description: error.message, variant: "destructive" });
@@ -506,6 +510,16 @@ const Admin = () => {
                     value={newData.side_dish || ""}
                     onChange={(e) => setNewData({ ...newData, side_dish: e.target.value })}
                   />
+                  <Input
+                    placeholder="알레르기 정보 (선택, 예: 돼지고기, 대두)"
+                    value={newData.allergy_info || ""}
+                    onChange={(e) => setNewData({ ...newData, allergy_info: e.target.value })}
+                  />
+                  <Input
+                    placeholder="한줄 코멘트 (선택)"
+                    value={newData.comment || ""}
+                    onChange={(e) => setNewData({ ...newData, comment: e.target.value })}
+                  />
                   <div className="flex gap-2">
                     <Button size="sm" onClick={handleCreateMenu}>
                       <Check className="w-4 h-4 mr-1" /> 저장
@@ -548,6 +562,16 @@ const Admin = () => {
                           onChange={(e) => setEditData({ ...editData, side_dish: e.target.value })}
                         />
                       </div>
+                      <Input
+                        placeholder="알레르기 정보 (예: 돼지고기, 대두)"
+                        value={editData.allergy_info || ""}
+                        onChange={(e) => setEditData({ ...editData, allergy_info: e.target.value })}
+                      />
+                      <Input
+                        placeholder="한줄 코멘트"
+                        value={editData.comment || ""}
+                        onChange={(e) => setEditData({ ...editData, comment: e.target.value })}
+                      />
                       <div className="flex gap-2">
                         <Button
                           size="sm"
@@ -559,6 +583,8 @@ const Admin = () => {
                                 main_dish: editData.main_dish,
                                 side_dish: editData.side_dish || null,
                                 price: parseInt(editData.price),
+                                allergy_info: editData.allergy_info || null,
+                                comment: editData.comment || null,
                               })
                               .eq("id", menu.id);
                             cancelEdit();
@@ -599,6 +625,8 @@ const Admin = () => {
                               main_dish: menu.main_dish,
                               side_dish: menu.side_dish || "",
                               price: menu.price.toString(),
+                              allergy_info: menu.allergy_info || "",
+                              comment: menu.comment || "",
                             })
                           }
                         >

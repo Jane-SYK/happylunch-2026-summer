@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { useParams } from "react-router-dom";
+import { useParams, useSearchParams, useNavigate } from "react-router-dom";
 import LocationHeader from "@/components/LocationHeader";
 import DateNavigator from "@/components/DateNavigator";
 import MenuCard from "@/components/MenuCard";
@@ -38,7 +38,22 @@ const END_DATE = new Date("2026-02-03");
 
 const LocationDetail = () => {
   const { id } = useParams<{ id: string }>();
-  const [currentDate, setCurrentDate] = useState(START_DATE);
+  const [searchParams] = useSearchParams();
+  const navigate = useNavigate();
+  
+  // URL에서 날짜 파라미터 가져오기
+  const getInitialDate = () => {
+    const dateParam = searchParams.get("date");
+    if (dateParam) {
+      const parsedDate = new Date(dateParam);
+      if (!isNaN(parsedDate.getTime()) && parsedDate >= START_DATE && parsedDate <= END_DATE) {
+        return parsedDate;
+      }
+    }
+    return START_DATE;
+  };
+  
+  const [currentDate, setCurrentDate] = useState(getInitialDate);
   const [location, setLocation] = useState<Location | null>(null);
   const [menu, setMenu] = useState<MenuWithStore | null>(null);
   const [reviews, setReviews] = useState<Review[]>([]);
@@ -135,22 +150,25 @@ const LocationDetail = () => {
   const canGoPrev = currentDate > START_DATE;
   const canGoNext = currentDate < END_DATE;
 
+  const updateDateInUrl = (date: Date) => {
+    const dateStr = date.toISOString().split("T")[0];
+    navigate(`/location/${id}?date=${dateStr}`, { replace: true });
+  };
+
   const handlePrevDate = () => {
     if (!canGoPrev) return;
-    setCurrentDate((prev) => {
-      const newDate = new Date(prev);
-      newDate.setDate(newDate.getDate() - 1);
-      return newDate;
-    });
+    const newDate = new Date(currentDate);
+    newDate.setDate(newDate.getDate() - 1);
+    setCurrentDate(newDate);
+    updateDateInUrl(newDate);
   };
 
   const handleNextDate = () => {
     if (!canGoNext) return;
-    setCurrentDate((prev) => {
-      const newDate = new Date(prev);
-      newDate.setDate(newDate.getDate() + 1);
-      return newDate;
-    });
+    const newDate = new Date(currentDate);
+    newDate.setDate(newDate.getDate() + 1);
+    setCurrentDate(newDate);
+    updateDateInUrl(newDate);
   };
 
   const handleReviewSubmit = async (content: string) => {
