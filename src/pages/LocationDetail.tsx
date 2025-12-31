@@ -40,7 +40,8 @@ const LocationDetail = () => {
   const [location, setLocation] = useState<Location | null>(null);
   const [menu, setMenu] = useState<MenuWithStore | null>(null);
   const [reviews, setReviews] = useState<Review[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [menuLoading, setMenuLoading] = useState(true);
+  const [reviewsLoading, setReviewsLoading] = useState(false);
 
   // Fetch location data
   useEffect(() => {
@@ -67,7 +68,8 @@ const LocationDetail = () => {
   useEffect(() => {
     const fetchMenu = async () => {
       if (!id) return;
-      setLoading(true);
+      setMenuLoading(true);
+      setReviewsLoading(true);
 
       const dateStr = currentDate.toISOString().split("T")[0];
 
@@ -88,10 +90,14 @@ const LocationDetail = () => {
       if (error) {
         console.error("Error fetching menu:", error);
         setMenu(null);
+        setReviewsLoading(false);
       } else {
         setMenu(data as MenuWithStore | null);
+        if (!data) {
+          setReviewsLoading(false);
+        }
       }
-      setLoading(false);
+      setMenuLoading(false);
     };
 
     fetchMenu();
@@ -116,6 +122,7 @@ const LocationDetail = () => {
       } else {
         setReviews(data || []);
       }
+      setReviewsLoading(false);
     };
 
     fetchReviews();
@@ -184,30 +191,35 @@ const LocationDetail = () => {
         />
 
         <div className="space-y-6">
-          {loading ? (
-            <div className="h-48 bg-muted rounded-xl animate-pulse" />
+          {menuLoading || reviewsLoading ? (
+            <>
+              <div className="h-48 bg-muted rounded-xl animate-pulse" />
+              <div className="h-16 bg-muted rounded-xl animate-pulse" />
+              <div className="h-32 bg-muted rounded-xl animate-pulse" />
+            </>
           ) : menu ? (
-            <MenuCard
-              restaurant={menu.stores?.name || "알 수 없음"}
-              mainDish={menu.main_dish}
-              sideDish={menu.side_dish}
-              price={menu.price}
-            />
+            <>
+              <MenuCard
+                restaurant={menu.stores?.name || "알 수 없음"}
+                mainDish={menu.main_dish}
+                sideDish={menu.side_dish}
+                price={menu.price}
+              />
+              <DeliveryInfo deliveryTime={location?.delivery_time || "미정"} />
+              <ReviewSection
+                reviews={formattedReviews}
+                onSubmit={handleReviewSubmit}
+              />
+            </>
           ) : (
-            <div className="bg-card rounded-xl p-8 text-center border border-border">
-              <p className="text-sm text-muted-foreground">
-                이 날짜에는 메뉴가 없습니다.
-              </p>
-            </div>
-          )}
-
-          <DeliveryInfo deliveryTime={location?.delivery_time || "미정"} />
-
-          {menu && (
-            <ReviewSection
-              reviews={formattedReviews}
-              onSubmit={handleReviewSubmit}
-            />
+            <>
+              <div className="bg-card rounded-xl p-8 text-center border border-border">
+                <p className="text-sm text-muted-foreground">
+                  이 날짜에는 메뉴가 없습니다.
+                </p>
+              </div>
+              <DeliveryInfo deliveryTime={location?.delivery_time || "미정"} />
+            </>
           )}
         </div>
       </main>
