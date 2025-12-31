@@ -3,7 +3,9 @@ import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { useToast } from "@/hooks/use-toast";
+import { useIsMobile } from "@/hooks/use-mobile";
 import { 
   Lock, LogOut, Trash2, Edit, X, Check, 
   MapPin, Store, Utensils, MessageCircle, Menu as MenuIcon, Filter
@@ -65,6 +67,8 @@ const Admin = () => {
   const [loading, setLoading] = useState(false);
   const [activeTab, setActiveTab] = useState<TabType>("menus");
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const isMobile = useIsMobile();
 
   const [locations, setLocations] = useState<Location[]>([]);
   const [stores, setStores] = useState<Store[]>([]);
@@ -189,104 +193,184 @@ const Admin = () => {
     );
   }
 
-  return (
-    <div className="min-h-screen bg-background flex">
-      {/* Sidebar */}
-      <aside className={cn(
-        "bg-card border-r border-border flex flex-col transition-all duration-300",
-        sidebarCollapsed ? "w-16" : "w-64"
-      )}>
-        <div className="p-4 border-b border-border flex items-center justify-between">
-          {!sidebarCollapsed && <h1 className="font-bold text-foreground">🔧 관리자</h1>}
-          <Button 
-            variant="ghost" 
-            size="icon" 
-            onClick={() => setSidebarCollapsed(!sidebarCollapsed)}
-            className="h-8 w-8"
-          >
-            <MenuIcon className="w-4 h-4" />
-          </Button>
-        </div>
-
-        <nav className="flex-1 p-2 space-y-1">
-          {navItems.map((item) => (
-            <button
-              key={item.id}
-              onClick={() => setActiveTab(item.id)}
-              className={cn(
-                "w-full flex items-center gap-3 px-3 py-2.5 rounded-lg transition-colors text-left",
-                activeTab === item.id 
-                  ? "bg-primary text-primary-foreground" 
-                  : "text-muted-foreground hover:bg-muted hover:text-foreground"
-              )}
-            >
-              <item.icon className="w-5 h-5 flex-shrink-0" />
-              {!sidebarCollapsed && <span className="text-sm font-medium">{item.label}</span>}
-            </button>
-          ))}
-        </nav>
-
-        <div className="p-2 border-t border-border">
+  const SidebarContent = ({ onNavigate }: { onNavigate?: () => void }) => (
+    <>
+      <nav className="flex-1 p-2 space-y-1">
+        {navItems.map((item) => (
           <button
-            onClick={handleLogout}
+            key={item.id}
+            onClick={() => {
+              setActiveTab(item.id);
+              onNavigate?.();
+            }}
             className={cn(
               "w-full flex items-center gap-3 px-3 py-2.5 rounded-lg transition-colors text-left",
-              "text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
+              activeTab === item.id 
+                ? "bg-primary text-primary-foreground" 
+                : "text-muted-foreground hover:bg-muted hover:text-foreground"
             )}
           >
-            <LogOut className="w-5 h-5 flex-shrink-0" />
-            {!sidebarCollapsed && <span className="text-sm font-medium">로그아웃</span>}
+            <item.icon className="w-5 h-5 flex-shrink-0" />
+            <span className="text-sm font-medium">{item.label}</span>
           </button>
-        </div>
-      </aside>
+        ))}
+      </nav>
+
+      <div className="p-2 border-t border-border">
+        <button
+          onClick={handleLogout}
+          className={cn(
+            "w-full flex items-center gap-3 px-3 py-2.5 rounded-lg transition-colors text-left",
+            "text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
+          )}
+        >
+          <LogOut className="w-5 h-5 flex-shrink-0" />
+          <span className="text-sm font-medium">로그아웃</span>
+        </button>
+      </div>
+    </>
+  );
+
+  return (
+    <div className="min-h-screen bg-background flex">
+      {/* Desktop Sidebar */}
+      {!isMobile && (
+        <aside className={cn(
+          "bg-card border-r border-border flex flex-col transition-all duration-300",
+          sidebarCollapsed ? "w-16" : "w-64"
+        )}>
+          <div className="p-4 border-b border-border flex items-center justify-between">
+            {!sidebarCollapsed && <h1 className="font-bold text-foreground">🔧 관리자</h1>}
+            <Button 
+              variant="ghost" 
+              size="icon" 
+              onClick={() => setSidebarCollapsed(!sidebarCollapsed)}
+              className="h-8 w-8"
+            >
+              <MenuIcon className="w-4 h-4" />
+            </Button>
+          </div>
+
+          <nav className="flex-1 p-2 space-y-1">
+            {navItems.map((item) => (
+              <button
+                key={item.id}
+                onClick={() => setActiveTab(item.id)}
+                className={cn(
+                  "w-full flex items-center gap-3 px-3 py-2.5 rounded-lg transition-colors text-left",
+                  activeTab === item.id 
+                    ? "bg-primary text-primary-foreground" 
+                    : "text-muted-foreground hover:bg-muted hover:text-foreground"
+                )}
+              >
+                <item.icon className="w-5 h-5 flex-shrink-0" />
+                {!sidebarCollapsed && <span className="text-sm font-medium">{item.label}</span>}
+              </button>
+            ))}
+          </nav>
+
+          <div className="p-2 border-t border-border">
+            <button
+              onClick={handleLogout}
+              className={cn(
+                "w-full flex items-center gap-3 px-3 py-2.5 rounded-lg transition-colors text-left",
+                "text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
+              )}
+            >
+              <LogOut className="w-5 h-5 flex-shrink-0" />
+              {!sidebarCollapsed && <span className="text-sm font-medium">로그아웃</span>}
+            </button>
+          </div>
+        </aside>
+      )}
 
       {/* Main Content */}
       <main className="flex-1 overflow-auto">
-        <div className="p-6">
-          <div className="mb-6">
-            <h2 className="text-2xl font-bold text-foreground">
+        {/* Mobile Header */}
+        {isMobile && (
+          <header className="sticky top-0 z-10 bg-card border-b border-border p-3 flex items-center justify-between">
+            <Sheet open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
+              <SheetTrigger asChild>
+                <Button variant="ghost" size="icon" className="h-9 w-9">
+                  <MenuIcon className="w-5 h-5" />
+                </Button>
+              </SheetTrigger>
+              <SheetContent side="left" className="w-64 p-0 flex flex-col">
+                <div className="p-4 border-b border-border">
+                  <h1 className="font-bold text-foreground">🔧 관리자</h1>
+                </div>
+                <SidebarContent onNavigate={() => setMobileMenuOpen(false)} />
+              </SheetContent>
+            </Sheet>
+            <h1 className="font-bold text-foreground text-sm">
               {navItems.find(n => n.id === activeTab)?.label}
-            </h2>
-            <p className="text-sm text-muted-foreground mt-1">
+            </h1>
+            <div className="w-9" /> {/* Spacer for centering */}
+          </header>
+        )}
+
+        <div className={cn("p-4", !isMobile && "p-6")}>
+          {!isMobile && (
+            <div className="mb-6">
+              <h2 className="text-2xl font-bold text-foreground">
+                {navItems.find(n => n.id === activeTab)?.label}
+              </h2>
+              <p className="text-sm text-muted-foreground mt-1">
+                {activeTab === "menus" && `총 ${filteredMenus.length}개의 메뉴`}
+                {activeTab === "locations" && `총 ${locations.length}개의 단지`}
+                {activeTab === "stores" && `총 ${stores.length}개의 업체`}
+                {activeTab === "reviews" && `총 ${filteredReviews.length}개의 리뷰`}
+              </p>
+            </div>
+          )}
+
+          {isMobile && (
+            <p className="text-xs text-muted-foreground mb-4">
               {activeTab === "menus" && `총 ${filteredMenus.length}개의 메뉴`}
               {activeTab === "locations" && `총 ${locations.length}개의 단지`}
               {activeTab === "stores" && `총 ${stores.length}개의 업체`}
               {activeTab === "reviews" && `총 ${filteredReviews.length}개의 리뷰`}
             </p>
-          </div>
+          )}
 
           {/* Menus Tab */}
           {activeTab === "menus" && (
             <div className="space-y-4">
               {/* Filters */}
-              <div className="flex items-center gap-3 p-4 bg-muted/50 rounded-lg">
-                <Filter className="w-4 h-4 text-muted-foreground" />
-                <Select value={menuLocationFilter} onValueChange={setMenuLocationFilter}>
-                  <SelectTrigger className="w-[180px]">
-                    <SelectValue placeholder="단지 선택" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="all">모든 단지</SelectItem>
-                    {locations.map((loc) => (
-                      <SelectItem key={loc.id} value={loc.id}>{loc.name}</SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-                <Select value={menuStoreFilter} onValueChange={setMenuStoreFilter}>
-                  <SelectTrigger className="w-[180px]">
-                    <SelectValue placeholder="업체 선택" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="all">모든 업체</SelectItem>
-                    {stores.map((store) => (
-                      <SelectItem key={store.id} value={store.id}>{store.name}</SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+              <div className={cn(
+                "flex items-center gap-2 p-3 bg-muted/50 rounded-lg",
+                isMobile ? "flex-col items-stretch" : "flex-row flex-wrap"
+              )}>
+                {!isMobile && <Filter className="w-4 h-4 text-muted-foreground flex-shrink-0" />}
+                <div className={cn("flex gap-2", isMobile ? "flex-col" : "flex-row")}>
+                  <Select value={menuLocationFilter} onValueChange={setMenuLocationFilter}>
+                    <SelectTrigger className={cn(isMobile ? "w-full" : "w-[160px]")}>
+                      <SelectValue placeholder="단지 선택" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="all">모든 단지</SelectItem>
+                      {locations.map((loc) => (
+                        <SelectItem key={loc.id} value={loc.id}>{loc.name}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  <Select value={menuStoreFilter} onValueChange={setMenuStoreFilter}>
+                    <SelectTrigger className={cn(isMobile ? "w-full" : "w-[160px]")}>
+                      <SelectValue placeholder="업체 선택" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="all">모든 업체</SelectItem>
+                      {stores.map((store) => (
+                        <SelectItem key={store.id} value={store.id}>{store.name}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
                 {(menuLocationFilter !== "all" || menuStoreFilter !== "all") && (
                   <Button 
                     variant="ghost" 
                     size="sm"
+                    className={cn(isMobile && "w-full")}
                     onClick={() => { setMenuLocationFilter("all"); setMenuStoreFilter("all"); }}
                   >
                     필터 초기화
@@ -299,7 +383,7 @@ const Admin = () => {
                 <div key={menu.id} className="bg-card border border-border rounded-lg p-4">
                   {editingId === menu.id ? (
                     <div className="space-y-3">
-                      <div className="grid grid-cols-3 gap-3">
+                      <div className={cn("grid gap-3", isMobile ? "grid-cols-1" : "grid-cols-3")}>
                         <Input
                           placeholder="날짜 (YYYY-MM-DD)"
                           value={editData.menu_date || ""}
@@ -311,9 +395,9 @@ const Admin = () => {
                           value={editData.price || ""}
                           onChange={(e) => setEditData({ ...editData, price: e.target.value })}
                         />
-                        <div />
+                        {!isMobile && <div />}
                       </div>
-                      <div className="grid grid-cols-2 gap-3">
+                      <div className={cn("grid gap-3", isMobile ? "grid-cols-1" : "grid-cols-2")}>
                         <Input
                           placeholder="메인 메뉴"
                           value={editData.main_dish || ""}
@@ -545,34 +629,40 @@ const Admin = () => {
           {activeTab === "reviews" && (
             <div className="space-y-4">
               {/* Filters */}
-              <div className="flex items-center gap-3 p-4 bg-muted/50 rounded-lg">
-                <Filter className="w-4 h-4 text-muted-foreground" />
-                <Select value={reviewLocationFilter} onValueChange={setReviewLocationFilter}>
-                  <SelectTrigger className="w-[180px]">
-                    <SelectValue placeholder="단지 선택" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="all">모든 단지</SelectItem>
-                    {locations.map((loc) => (
-                      <SelectItem key={loc.id} value={loc.id}>{loc.name}</SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-                <Select value={reviewStoreFilter} onValueChange={setReviewStoreFilter}>
-                  <SelectTrigger className="w-[180px]">
-                    <SelectValue placeholder="업체 선택" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="all">모든 업체</SelectItem>
-                    {stores.map((store) => (
-                      <SelectItem key={store.id} value={store.id}>{store.name}</SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+              <div className={cn(
+                "flex items-center gap-2 p-3 bg-muted/50 rounded-lg",
+                isMobile ? "flex-col items-stretch" : "flex-row flex-wrap"
+              )}>
+                {!isMobile && <Filter className="w-4 h-4 text-muted-foreground flex-shrink-0" />}
+                <div className={cn("flex gap-2", isMobile ? "flex-col" : "flex-row")}>
+                  <Select value={reviewLocationFilter} onValueChange={setReviewLocationFilter}>
+                    <SelectTrigger className={cn(isMobile ? "w-full" : "w-[160px]")}>
+                      <SelectValue placeholder="단지 선택" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="all">모든 단지</SelectItem>
+                      {locations.map((loc) => (
+                        <SelectItem key={loc.id} value={loc.id}>{loc.name}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  <Select value={reviewStoreFilter} onValueChange={setReviewStoreFilter}>
+                    <SelectTrigger className={cn(isMobile ? "w-full" : "w-[160px]")}>
+                      <SelectValue placeholder="업체 선택" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="all">모든 업체</SelectItem>
+                      {stores.map((store) => (
+                        <SelectItem key={store.id} value={store.id}>{store.name}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
                 {(reviewLocationFilter !== "all" || reviewStoreFilter !== "all") && (
                   <Button 
                     variant="ghost" 
                     size="sm"
+                    className={cn(isMobile && "w-full")}
                     onClick={() => { setReviewLocationFilter("all"); setReviewStoreFilter("all"); }}
                   >
                     필터 초기화
