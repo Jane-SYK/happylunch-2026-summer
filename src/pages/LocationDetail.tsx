@@ -195,7 +195,7 @@ const LocationDetail = () => {
             />
           ) : (
             <div className="bg-card rounded-xl p-8 text-center border border-border">
-              <p className="text-muted-foreground">
+              <p className="text-sm text-muted-foreground">
                 이 날짜에는 메뉴가 없습니다.
               </p>
             </div>
@@ -212,7 +212,7 @@ const LocationDetail = () => {
         </div>
       </main>
 
-      <footer className="py-6 text-center text-sm text-muted-foreground">
+      <footer className="py-6 text-center text-xs text-muted-foreground">
         LH 행복한 밥상 🍱
       </footer>
     </div>
