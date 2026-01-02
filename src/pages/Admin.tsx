@@ -199,7 +199,7 @@ const Admin = () => {
     const { error } = await supabase.from("locations").insert({
       name: newData.name,
       delivery_time: newData.delivery_time || null,
-    });
+    } as any);
     if (error) {
       toast({ title: "오류", description: error.message, variant: "destructive" });
     } else {

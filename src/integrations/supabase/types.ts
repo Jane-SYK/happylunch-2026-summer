@@ -24,7 +24,7 @@ export type Database = {
         Insert: {
           created_at?: string
           delivery_time?: string | null
-          id: number
+          id?: number
           name: string
         }
         Update: {
