@@ -2,7 +2,7 @@ import { MapPin, ChevronRight } from "lucide-react";
 import { Link } from "react-router-dom";
 
 interface LocationCardProps {
-  id: string;
+  id: number;
   name: string;
   deliveryTime: string;
 }
