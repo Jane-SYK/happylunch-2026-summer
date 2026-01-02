@@ -13,7 +13,7 @@ const LocationCard = ({ id, name, deliveryTime }: LocationCardProps) => {
       <div className="location-icon">
         <MapPin className="w-5 h-5" />
       </div>
-      <div className="flex-1">
+      <div className="flex-1 gap-2">
         <h3 className="text-sm font-semibold text-foreground">{name}</h3>
         <p className="text-xs text-muted-foreground">도시락도착 시간: 11시~12시</p>
       </div>
