@@ -5,7 +5,7 @@ import InfoBanner from "@/components/InfoBanner";
 import { supabase } from "@/integrations/supabase/client";
 
 interface Location {
-  id: string;
+  id: number;
   name: string;
   delivery_time: string | null;
 }

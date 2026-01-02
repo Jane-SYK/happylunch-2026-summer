@@ -8,7 +8,7 @@ import ReviewSection from "@/components/ReviewSection";
 import { supabase } from "@/integrations/supabase/client";
 
 interface Location {
-  id: string;
+  id: number;
   name: string;
   delivery_time: string | null;
 }
@@ -68,7 +68,7 @@ const LocationDetail = () => {
       const { data, error } = await supabase
         .from("locations")
         .select("*")
-        .eq("id", id)
+        .eq("id", Number(id))
         .maybeSingle();
 
       if (error) {
@@ -102,7 +102,7 @@ const LocationDetail = () => {
           comment,
           stores (name)
         `)
-        .eq("location_id", id)
+        .eq("location_id", Number(id))
         .eq("menu_date", dateStr)
         .maybeSingle();
 

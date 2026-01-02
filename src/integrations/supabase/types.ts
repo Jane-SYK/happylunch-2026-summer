@@ -18,19 +18,19 @@ export type Database = {
         Row: {
           created_at: string
           delivery_time: string | null
-          id: string
+          id: number
           name: string
         }
         Insert: {
           created_at?: string
           delivery_time?: string | null
-          id?: string
+          id: number
           name: string
         }
         Update: {
           created_at?: string
           delivery_time?: string | null
-          id?: string
+          id?: number
           name?: string
         }
         Relationships: []
@@ -41,7 +41,7 @@ export type Database = {
           comment: string | null
           created_at: string
           id: string
-          location_id: string
+          location_id: number
           main_dish: string
           menu_date: string
           price: number
@@ -53,7 +53,7 @@ export type Database = {
           comment?: string | null
           created_at?: string
           id?: string
-          location_id: string
+          location_id: number
           main_dish: string
           menu_date: string
           price: number
@@ -65,7 +65,7 @@ export type Database = {
           comment?: string | null
           created_at?: string
           id?: string
-          location_id?: string
+          location_id?: number
           main_dish?: string
           menu_date?: string
           price?: number

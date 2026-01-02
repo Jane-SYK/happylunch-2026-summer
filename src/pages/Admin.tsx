@@ -13,7 +13,7 @@ import {
 import { cn } from "@/lib/utils";
 
 interface Location {
-  id: string;
+  id: number;
   name: string;
   delivery_time: string | null;
 }
@@ -29,7 +29,7 @@ interface MenuData {
   main_dish: string;
   side_dish: string | null;
   price: number;
-  location_id: string;
+  location_id: number;
   store_id: string;
   allergy_info: string | null;
   comment: string | null;
@@ -46,7 +46,7 @@ interface Review {
   menus?: {
     menu_date: string;
     main_dish: string;
-    location_id?: string;
+    location_id?: number;
     store_id?: string;
     locations?: { name: string };
     stores?: { name: string };
@@ -177,7 +177,7 @@ const Admin = () => {
       main_dish: newData.main_dish,
       side_dish: newData.side_dish || null,
       price: parseInt(newData.price),
-      location_id: newData.location_id,
+      location_id: parseInt(newData.location_id),
       store_id: newData.store_id,
       allergy_info: newData.allergy_info || null,
       comment: newData.comment || null,
@@ -229,7 +229,7 @@ const Admin = () => {
   // Filtered data
   const filteredMenus = useMemo(() => {
     return menus.filter((menu) => {
-      const matchLocation = menuLocationFilter === "all" || menu.location_id === menuLocationFilter;
+      const matchLocation = menuLocationFilter === "all" || menu.location_id === parseInt(menuLocationFilter);
       const matchStore = menuStoreFilter === "all" || menu.store_id === menuStoreFilter;
       return matchLocation && matchStore;
     });
@@ -237,7 +237,7 @@ const Admin = () => {
 
   const filteredReviews = useMemo(() => {
     return reviews.filter((review) => {
-      const matchLocation = reviewLocationFilter === "all" || review.menus?.location_id === reviewLocationFilter;
+      const matchLocation = reviewLocationFilter === "all" || review.menus?.location_id === parseInt(reviewLocationFilter);
       const matchStore = reviewStoreFilter === "all" || review.menus?.store_id === reviewStoreFilter;
       return matchLocation && matchStore;
     });
@@ -426,7 +426,7 @@ const Admin = () => {
                     <SelectContent>
                       <SelectItem value="all">모든 단지</SelectItem>
                       {locations.map((loc) => (
-                        <SelectItem key={loc.id} value={loc.id}>{loc.name}</SelectItem>
+                        <SelectItem key={loc.id} value={String(loc.id)}>{loc.name}</SelectItem>
                       ))}
                     </SelectContent>
                   </Select>
@@ -472,7 +472,7 @@ const Admin = () => {
                       </SelectTrigger>
                       <SelectContent>
                         {locations.map((loc) => (
-                          <SelectItem key={loc.id} value={loc.id}>{loc.name}</SelectItem>
+                          <SelectItem key={loc.id} value={String(loc.id)}>{loc.name}</SelectItem>
                         ))}
                       </SelectContent>
                     </Select>
@@ -691,7 +691,7 @@ const Admin = () => {
               <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
                 {locations.map((location) => (
                   <div key={location.id} className="bg-card border border-border rounded-lg p-4">
-                    {editingId === location.id ? (
+                    {editingId === String(location.id) ? (
                       <div className="space-y-3">
                         <Input
                           placeholder="단지명"
@@ -737,7 +737,7 @@ const Admin = () => {
                             size="icon"
                             variant="ghost"
                             onClick={() =>
-                              startEdit(location.id, {
+                              startEdit(String(location.id), {
                                 name: location.name,
                                 delivery_time: location.delivery_time || "",
                               })
@@ -872,7 +872,7 @@ const Admin = () => {
                     <SelectContent>
                       <SelectItem value="all">모든 단지</SelectItem>
                       {locations.map((loc) => (
-                        <SelectItem key={loc.id} value={loc.id}>{loc.name}</SelectItem>
+                        <SelectItem key={loc.id} value={String(loc.id)}>{loc.name}</SelectItem>
                       ))}
                     </SelectContent>
                   </Select>
