@@ -14,7 +14,7 @@ const InfoBanner = () => {
         </div>
         <div className="bg-background rounded-lg p-3 text-center">
           <p className="text-[10px] text-muted-foreground mb-1">운영일수</p>
-          <p className="text-xs font-bold text-primary">총 16일</p>
+          <p className="text-xs font-bold text-primary">총 12일</p>
         </div>
       </div>
     </div>
