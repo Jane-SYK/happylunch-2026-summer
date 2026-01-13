@@ -16,7 +16,7 @@ const DeliveryInfo = ({ deliveryTime }: DeliveryInfoProps) => {
           <p className="text-xs text-muted-foreground mb-2">수령 시 도시락 가방을 지참해주세요.</p>
           <div className="flex items-center gap-1 text-sm text-primary font-semibold">
             <MapPin className="w-3 h-3" />
-            <span>도시락 수령시간: {deliveryTime}</span>
+            <span>도시락 수령시간: 11시~12시</span>
           </div>
           <p className="text-[10px] text-muted-foreground mb-2">*현장/기상 상황에 따라 변동될 수 있습니다.</p>
         </div>
