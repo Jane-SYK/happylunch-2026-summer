@@ -237,14 +237,11 @@ const LocationDetail = () => {
               />
             </>
           ) : (
-            <>
-              <div className="bg-card rounded-xl p-8 text-center border border-border">
-                <p className="text-sm text-muted-foreground">
-                  이 날짜에는 메뉴가 없습니다.
-                </p>
-              </div>
-              <DeliveryInfo deliveryTime={location?.delivery_time || "미정"} />
-            </>
+            <div className="bg-card rounded-xl p-8 text-center border border-border">
+              <p className="text-sm text-muted-foreground">
+                이 날짜에는 메뉴가 없습니다.
+              </p>
+            </div>
           )}
         </div>
       </main>
