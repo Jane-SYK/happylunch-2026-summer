@@ -50,7 +50,17 @@ const LocationDetail = () => {
         return parsedDate;
       }
     }
-    return START_DATE;
+    
+    // URL 파라미터가 없으면 오늘 날짜 기준으로 설정
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    
+    if (today < START_DATE) {
+      return START_DATE;
+    } else if (today > END_DATE) {
+      return END_DATE;
+    }
+    return today;
   };
   
   const [currentDate, setCurrentDate] = useState(getInitialDate);
