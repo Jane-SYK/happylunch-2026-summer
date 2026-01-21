@@ -92,6 +92,15 @@ const LocationDetail = () => {
     fetchLocation();
   }, [id]);
 
+  // 초기 접근 시 URL에 날짜 파라미터 추가
+  useEffect(() => {
+    const dateParam = searchParams.get("date");
+    if (!dateParam && id) {
+      const dateStr = format(currentDate, "yyyy-MM-dd");
+      navigate(`/location/${id}?date=${dateStr}`, { replace: true });
+    }
+  }, [id, searchParams, currentDate, navigate]);
+
   // Fetch menu for current date
   useEffect(() => {
     const fetchMenu = async () => {
