@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { useParams, useSearchParams, useNavigate } from "react-router-dom";
+import { format } from "date-fns";
 import LocationHeader from "@/components/LocationHeader";
 import DateNavigator from "@/components/DateNavigator";
 import MenuCard from "@/components/MenuCard";
@@ -98,7 +99,7 @@ const LocationDetail = () => {
       setMenuLoading(true);
       setReviewsLoading(true);
 
-      const dateStr = currentDate.toISOString().split("T")[0];
+      const dateStr = format(currentDate, "yyyy-MM-dd");
 
       const { data, error } = await supabase
         .from("menus")
@@ -161,7 +162,7 @@ const LocationDetail = () => {
   const canGoNext = currentDate < END_DATE;
 
   const updateDateInUrl = (date: Date) => {
-    const dateStr = date.toISOString().split("T")[0];
+    const dateStr = format(date, "yyyy-MM-dd");
     navigate(`/location/${id}?date=${dateStr}`, { replace: true });
   };
 
