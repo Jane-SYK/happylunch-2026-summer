@@ -10,7 +10,7 @@ const InfoBanner = () => {
       <div className="grid grid-cols-2 gap-4">
         <div className="bg-background rounded-lg p-3 text-center">
           <p className="text-[10px] text-muted-foreground mb-1">지원기간</p>
-          <p className="text-xs font-bold text-foreground">2026.01.19 ~ 02.03</p>
+          <p className="text-xs font-bold text-foreground">2026.07.27 ~ 08.11</p>
         </div>
         <div className="bg-background rounded-lg p-3 text-center">
           <p className="text-[10px] text-muted-foreground mb-1">운영일수</p>

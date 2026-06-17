@@ -6,10 +6,11 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { useToast } from "@/hooks/use-toast";
 import { useIsMobile } from "@/hooks/use-mobile";
-import { 
-  Lock, LogOut, Trash2, Edit, X, Check, 
-  MapPin, Store, Utensils, MessageCircle, Menu as MenuIcon, Filter, Plus
+import {
+  Lock, LogOut, Trash2, Edit, X, Check,
+  MapPin, Store, Utensils, MessageCircle, Menu as MenuIcon, Filter, Plus, FileSpreadsheet
 } from "lucide-react";
+import ExcelUpload from "@/components/admin/ExcelUpload";
 import { cn } from "@/lib/utils";
 
 interface Location {
@@ -53,13 +54,14 @@ interface Review {
   };
 }
 
-type TabType = "menus" | "locations" | "stores" | "reviews";
+type TabType = "menus" | "locations" | "stores" | "reviews" | "excel";
 
 const navItems = [
   { id: "menus" as TabType, label: "메뉴 관리", icon: Utensils },
   { id: "locations" as TabType, label: "단지 관리", icon: MapPin },
   { id: "stores" as TabType, label: "업체 관리", icon: Store },
   { id: "reviews" as TabType, label: "리뷰 관리", icon: MessageCircle },
+  { id: "excel" as TabType, label: "엑셀 업로드", icon: FileSpreadsheet },
 ];
 
 const Admin = () => {
@@ -948,6 +950,11 @@ const Admin = () => {
                 )}
               </div>
             </div>
+          )}
+
+          {/* Excel Upload Tab */}
+          {activeTab === "excel" && (
+            <ExcelUpload locations={locations} onUploadComplete={fetchData} />
           )}
         </div>
       </main>

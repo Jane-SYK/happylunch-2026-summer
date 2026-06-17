@@ -34,8 +34,8 @@ interface Review {
 }
 
 // 운영 기간 상수
-const START_DATE = new Date("2026-01-19");
-const END_DATE = new Date("2026-02-03");
+const START_DATE = new Date("2026-07-27");
+const END_DATE = new Date("2026-08-11");
 
 const LocationDetail = () => {
   const { id } = useParams<{ id: string }>();
